@@ -8,7 +8,6 @@ import { addLocaleData, IntlProvider } from 'react-intl';
 import en from 'react-intl/locale-data/en';
 import warning from 'warning';
 import { Modal } from 'cspace-layout';
-import logoUrl from '../images/collectionspace.svg';
 import { configureCSpace, readSystemInfo } from './actions/cspace';
 import { addIDGenerators } from './actions/idGenerator';
 import { login, loginWindowClosed } from './actions/login';
@@ -43,10 +42,11 @@ const defaultConfig = mergeConfig({
       },
     },
   },
-  disableAltTerms: false,
-  index: '/search',
+  disableAltTerms: true,
+  index: '/home',
   locale: 'en-US',
-  logo: logoUrl,
+  logo: undefined,
+  logoLink: undefined,
   mediaSnapshotSort: 'title',
   messages: undefined,
   prettyUrls: false,
@@ -107,8 +107,18 @@ export default (uiConfig) => {
       applyMiddleware(thunk.withExtraArgument(intl)),
     ));
 
-    window.addEventListener('beforeunload', () => {
+    // beforeunload is not reliably fired on mobile browsers (notably iOS Safari) or on tab
+    // discard/crash, so also save on visibilitychange/pagehide
+
+    const handleSavePrefs = () => {
       store.dispatch(savePrefs());
+    };
+    window.addEventListener('beforeunload', handleSavePrefs);
+    window.addEventListener('pagehide', handleSavePrefs);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        handleSavePrefs();
+      }
     });
 
     // A callback for logins occurring in a separate window.

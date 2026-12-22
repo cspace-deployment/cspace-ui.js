@@ -68,6 +68,7 @@ const SearchFormContentNew = ({
       <Panel>
         <div className={recordTypeStyles.common}>
           <RecordTypeInput
+            id="searchFormRecordType"
             label={intl.formatMessage(messages.recordType)}
             recordTypes={recordTypes}
             rootType={recordTypeInputRootType}
@@ -81,9 +82,10 @@ const SearchFormContentNew = ({
         <ConnectedPanel
           collapsible
           name="searchTermsPanel"
-          header={<h3>{intl.formatMessage(messages.enterSearchTerms)}</h3>}
+          header={<h2>{intl.formatMessage(messages.enterSearchTerms)}</h2>}
         >
           <LineInput
+            id="searchFormKeyword"
             label={intl.formatMessage(messages.keyword)}
             value={keywordValue}
             onCommit={handleKeywordInputCommit}
@@ -109,7 +111,7 @@ const SearchFormContentNew = ({
             <ConnectedPanel
               collapsible
               name="limitByPanel"
-              header={<h3>{intl.formatMessage(messages.limitBySpecificFields)}</h3>}
+              header={<h2>{intl.formatMessage(messages.limitBySpecificFields)}</h2>}
             >
               <AdvancedSearchBuilderContainer
                 condition={advancedSearchConditionLimitBy}

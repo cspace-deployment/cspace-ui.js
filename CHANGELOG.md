@@ -1,5 +1,85 @@
 # Change Log
 
+## v11.1.0
+
+### Accessibility
+
+- Added a landing page, shown by default after signing in instead of the Search page. Previous behaviour can be restored by setting the `index` configuration option to `'/search'`
+- The CollectionSpace logo is now always displayed and links to the landing page, and a logo configured with the `logo` option is displayed next to it as an institutional logo, with alternative text from the new `logo.institutionTitle` message and an optional link set with the new `logoLink` option (Criteria 1.1.1, 2.4.4)
+- Added a visually hidden legend to the quick search fieldset, and field groups without a legend are no longer rendered as fieldsets, resolving fieldset missing legend accessibility errors (Criteria 1.3.1, 2.4.6, 3.3.2)
+- Removed redundant title attributes from search result table cells and column headers, and gave workflow state icons a title distinct from their alt text
+- On record pages opened from a search result, the Previous and Next links in the title bar are no longer shown greyed out on the first and last result. They are now omitted instead, fixing a color contrast accessibility error (Criteria 1.4.3)
+- Resolved empty heading issue on the title bar of new, unsaved records (Criteria 1.3.1)
+- On the Roles and Users administration pages
+  - the permission radio buttons are now drawn with a dark border instead of light grey, fixing a color contrast accessibility error (Criteria 1.4.3)
+  - the Permissions and Roles field labels are now rendered as fieldset legends associated with their radio buttons and checkboxes, fixing orphaned form label errors (Criteria 1.3.1, 3.3.2)
+  - the record list title (e.g. "Roles: 12") is now a level 2 heading, fixing a skipped heading level error (Criteria 1.3.1)
+- On the Roles administration page 
+  - the hidden text labels of the permission radio buttons are no longer rendered at a 1px font size, fixing very small text alerts (Criteria 1.4.4)
+  - the hidden text input that prevented enter from submitting the role form has been removed, fixing a missing form label error (Criteria 3.3.2); the record editor now prevents form submission itself
+  - the permissions grid is now a data table with a row header for each record type and a column header for each permission level, and each row's radio buttons form a single group, so screen readers announce which record type and level a radio button controls (Criteria 1.3.1)
+- In the Hierarchy section of authority records, the Narrower field label is now rendered as the legend of the repeating field and each narrower input is associated with it, fixing missing form label errors (Criteria 3.3.2)
+- Add missing aria-label to icon only buttons (Criteria 1.1.1)
+- On the Advanced Search, Recent Activity, and Tools pages, section titles are now level 2 headings, fixing skipped heading level errors (Criteria 1.3.1)
+- When navigating between pages, focus now moves to the page heading once it has loaded, so screen readers announce the new page, and page content is now wrapped in a main landmark (Criteria 2.4.3, 4.1.3)
+- Rows in search result and record list tables are no longer all described as "selected" to screen readers; in tables with a checkbox column, the selection state of each row is now exposed with aria-selected instead (Criteria 4.1.2)
+- Pages now reflow instead of overflowing or overlapping at narrow viewport widths and high zoom levels (Criteria 1.4.10)
+- Record, search result, dashboard and administration pages now stack the sidebar or list below the main content at viewport widths up to 1024px, search result grid cards and full detail items reflow, and the tables in the record sidebar and on the dashboard and administration pages keep their column headers readable, so content no longer overlaps or is cut off at 200% and 400% zoom (Criteria 1.4.4, 1.4.10)
+- Update minimum inputHeight so all input targets are at least 24x24 px (Criteria 2.5.8)
+- Add sort icon and aria-sort to Search Result tables
+- In Search Result tables, rows are no longer links or clickable. The primary column value is now a link or a button, so screen readers announce the action (Criteria 4.1.2)
+- On the Tools and Administration pages, the tabs now have tab roles with aria-selected, and the record list item that is open in the editor is marked with aria-current, so screen readers announce that a tab or item selection took effect without focus moving (Criteria 4.1.2)
+- Improved contrast for SVG buttons in Media Viewer, headers in the Notification display, and text in the Advanced Search form (Criteria 1.4.3)
+- Remove redundant links from the grid and full detail search result views (Criteria 2.4.4)
+
+## v11.0.1
+
+### Bug Fixes
+
+- Fix checkboxes not responding to mouse clicks, e.g. "Require single sign-on" on the user form (cspace-input 2.3.1).
+
+## v11.0.0
+
+### Non-Breaking Changes
+
+- Media Priority
+  - On the record editor for Objects a new Media Priority sidebar panel has been added 
+  - The panel lists all related Media Handling records and lets the user reorder them
+  - The order drives:
+    - The order of images in the media snapshot gallery in cspace-ui (prioritized media first, un-prioritized media appended in the default sort order)
+    - The search-result thumbnail and detail-view image gallery in the public browser
+- On the record editor for Acquisitions, the Price Information fields are now displayed in a collapsible panel, collapsed by default.
+- New Advanced Search form
+  - Pinned queries feature is introduced. Users are able to pin advanced search query parameters with a name and description, re-run them later, and delete them, all from the Advanced Search page. Queries are stored locally, so they are available only from the same device + browser combination.
+- On the password reset form, password requirements can now be passed from the services backend
+  - Initial validators exist for maximum length (with a default of 72 characters), minimum length (with a default of 8 characters), lowercase, uppercase, digit, and special character requirements
+- In autocomplete fields, the dropdown now shows "Continue typing to narrow results" instead of a match count when more terms match than the server returns.
+- On the Object Search Results, separate Object Names and Controlled Object Names using a forward slash
+
+### New Fields
+
+- On the record editor for Objects
+  - The Home Location repeating group of fields `homeLocationGroupList/homeLocationGroup` has been added
+  - The Media Priority repeating field `mediaPriorityList/mediaPriority` has been added
+- On the record editor for Acquisitions
+  - The Alternative Identifier repeating group of fields `alternativeIdentifierGroupList/alternativeIdentifierGroup` has been added
+
+### Accessibility
+
+- Resolved text contrast issue in Administration and Tools sections (Criteria 1.4.3).
+- Resolved orphaned/missing form labels issue (Criteria 3.3.2).
+- Resolved very low contrast buttons issue (Criteria 1.4.3).
+
+### Bug Fixes
+
+- When viewing related records, sorting on complex fields is now disabled. These searches use CMIS, which can only sort on simple fields, and would otherwise return an error.
+
+## v10.2.1
+
+### Bug Fixes
+
+- Fix urned Responsible Department value shown in the full detail view of search results.
+
 ## v10.2.0
 
 ### Breaking Changes

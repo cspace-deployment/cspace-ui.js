@@ -7,16 +7,29 @@ import styles from '../../../../styles/cspace-ui/SearchTable.css';
 const propTypes = {
   column: PropTypes.shape({
     dataKey: PropTypes.string,
-    sortable: PropTypes.bool,
     formatValue: PropTypes.func,
     label: PropTypes.func,
   }),
+  sortable: PropTypes.bool,
   sort: PropTypes.string,
 };
 
-export default function SearchResultTableHeader({ column, sort }) {
+const defaultProps = {
+  sortable: true,
+};
+
+export default function SearchResultTableHeader({ column, sortable, sort }) {
   const history = useHistory();
   const location = useLocation();
+
+  // DRYD-2136: related-record searches use CMIS, which can't sort on complex fields.
+  if (!sortable) {
+    return (
+      <th style={{ textAlign: 'left' }}>
+        {column.label()}
+      </th>
+    );
+  }
 
   function handleSortChange() {
     let newSort;
@@ -43,26 +56,21 @@ export default function SearchResultTableHeader({ column, sort }) {
   }
 
   let arrow;
+  let ariaSort;
   if (sort === 'asc') {
     arrow = (
       <svg width={16} height={16} viewBox="0 0 24 24">
         <path d="M 7 14 l5-5 5 5 z" />
       </svg>
     );
+    ariaSort = 'ascending';
   } else if (sort === 'desc') {
     arrow = (
       <svg width={16} height={16} viewBox="0 0 24 24">
         <path d="M 7 14 l5 5 5-5 z" />
       </svg>
     );
-  }
-
-  if (!column.sortable) {
-    return (
-      <th style={{ textAlign: 'left' }}>
-        {column.label()}
-      </th>
-    );
+    ariaSort = 'descending';
   }
 
   return (
@@ -71,6 +79,7 @@ export default function SearchResultTableHeader({ column, sort }) {
       style={{ textAlign: 'left' }}
       onClick={() => handleSortChange()}
       tabIndex={0}
+      aria-sort={ariaSort}
     >
       {column.label()}
       {arrow}
@@ -79,3 +88,4 @@ export default function SearchResultTableHeader({ column, sort }) {
 }
 
 SearchResultTableHeader.propTypes = propTypes;
+SearchResultTableHeader.defaultProps = defaultProps;
