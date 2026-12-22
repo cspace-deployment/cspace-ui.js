@@ -1,3 +1,5 @@
+@value breakpointCompact from '../dimensions.css';
+
 .common {
   flex: 0 0 auto;
   padding: 0;
@@ -11,7 +13,19 @@
   margin-left: 10px;
 }
 
+.common > button[name=pinnedQueries] {
+  margin-left: 20px;
+}
+
 .loading {
   composes: common;
   visibility: hidden;
+}
+
+@media (max-width: breakpointCompact) {
+  .common {
+    flex: 0 1 auto;
+    min-width: 0;
+    line-height: 2;
+  }
 }

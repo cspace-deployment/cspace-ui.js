@@ -4,9 +4,10 @@ import { injectIntl, intlShape } from 'react-intl';
 import Immutable from 'immutable';
 import { components as inputComponents } from 'cspace-input';
 import MiniViewPopupAutocompleteInputContainer from '../../containers/record/MiniViewPopupAutocompleteInputContainer';
+import buildInputId from '../../helpers/inputIdHelper';
 
 const {
-  CompoundInput,
+  Label,
 } = inputComponents;
 
 const propTypes = {
@@ -118,8 +119,11 @@ export class BaseUntypedHierarchyEditor extends Component {
     const source = [recordType, vocabulary].join('/');
     const parentRefName = value.getIn(['parent', 'refName']);
 
+    const parentId = buildInputId(recordType, undefined, ['hierarchy', 'parent']);
+
     return (
       <MiniViewPopupAutocompleteInputContainer
+        id={parentId}
         label={intl.formatMessage(messages.parent)}
         source={source}
         value={parentRefName}
@@ -152,25 +156,31 @@ export class BaseUntypedHierarchyEditor extends Component {
 
     const childRefNames = value.get('children').map((child) => child.get('refName'));
 
+    const childrenId = buildInputId(recordType, undefined, ['hierarchy', 'children']);
+
+    const childrenLabel = (
+      <Label htmlFor={childrenId} id={`${childrenId}-label`} readOnly={readOnly}>
+        {intl.formatMessage(messages.children)}
+      </Label>
+    );
+
     return (
-      <CompoundInput
-        label={intl.formatMessage(messages.children)}
-        value={{ childRefNames }}
+      <MiniViewPopupAutocompleteInputContainer
+        id={childrenId}
+        label={childrenLabel}
+        name="children"
+        repeating
+        reorderable={false}
+        source={source}
+        value={childRefNames}
         readOnly={readOnly}
-      >
-        <MiniViewPopupAutocompleteInputContainer
-          name="childRefNames"
-          repeating
-          reorderable={false}
-          source={source}
-          showQuickAddCloneOption
-          quickAddCloneOptionDisabled={isRecordModified}
-          matchFilter={this.filterMatch}
-          onCommit={this.handleChildCommit}
-          onAddInstance={this.handleAddChild}
-          onRemoveInstance={this.handleRemoveChild}
-        />
-      </CompoundInput>
+        showQuickAddCloneOption
+        quickAddCloneOptionDisabled={isRecordModified}
+        matchFilter={this.filterMatch}
+        onCommit={this.handleChildCommit}
+        onAddInstance={this.handleAddChild}
+        onRemoveInstance={this.handleRemoveChild}
+      />
     );
   }
 

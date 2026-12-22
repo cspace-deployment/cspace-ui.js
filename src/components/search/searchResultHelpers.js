@@ -1,7 +1,34 @@
 import Immutable from 'immutable';
 import get from 'lodash/get';
+import { defineMessages } from 'react-intl';
 
-// todo: where should this live?
+export const messages = defineMessages({
+  rowLabel: {
+    id: 'searchResultTable.rowLabel',
+    description: 'The aria-label for a row in a search result table',
+    defaultMessage: '{primary}, row {index} of {total}',
+  },
+});
+
+export function getSort(config, searchDescriptor) {
+  const recordType = searchDescriptor.get('recordType');
+
+  // get default sorting for the record
+  const sortConfig = get(config, ['recordTypes', recordType, 'sort'])
+    ?? get(config, ['recordTypes', recordType, 'columns', 'default']);
+
+  const {
+    defaultSortBy = 'updatedAt',
+    defaultSortDirection = 'desc',
+  } = sortConfig || {};
+
+  const searchQuery = searchDescriptor.get('searchQuery');
+  const sort = searchQuery.get('sort');
+
+  // one caveat - if sortDir is undefined after we parse, it's ascending
+  const [sortBy, sortDir] = sort?.split(' ') ?? [defaultSortBy, defaultSortDirection];
+  return { sortBy, sortDir: sortDir ?? 'asc' };
+}
 
 /**
  * Get the column configuration from the main config. This uses the search descriptor in order
@@ -34,6 +61,28 @@ export function getColumnConfig(config, searchDescriptor, columnSetName) {
   }
 
   return columnConfig;
+}
+
+/**
+ * Columns that are never used as the primary column: the workflow state icon and the thumbnail
+ * image (blobCsid is the list result field for the thumbnail of media records).
+ */
+const nonPrimaryColumnNames = ['workflowState', 'blobCsid'];
+
+/**
+ * Get the name of the primary column in a column configuration: the column marked linkable, or
+ * else the first enabled column by display order, ignoring the workflow state icon and thumbnail
+ * columns.
+ *
+ * @param {object} columnConfig A column set configuration, as returned by getColumnConfig
+ * @returns {string|undefined} The name of the primary column
+ */
+export function getPrimaryColumnName(columnConfig) {
+  const names = Object.keys(columnConfig)
+    .filter((name) => !columnConfig[name].disabled && !nonPrimaryColumnNames.includes(name))
+    .sort((nameA, nameB) => columnConfig[nameA].order - columnConfig[nameB].order);
+
+  return names.find((name) => columnConfig[name].linkable) || names[0];
 }
 
 /**
@@ -100,29 +149,46 @@ export function getItemValue(item, dataKey) {
 }
 
 /**
- * Determine if a column can be sorted on for a given search. A column is sortable if the search
- * action can resolve its name to a services sortBy, either through the column's own sortBy or
- * through the record type's sort config. As in SearchResultTable, a field in a repeating group
- * can't be sorted on when searching for related records.
+ * Matches a sortBy field path that indexes into a repeating field, e.g. a subfield of a repeating
+ * group (".../titleGroupList/0/title") or an element of a repeating scalar (".../owners/0").
+ */
+const complexFieldPattern = /\/\d+(\/|$)/;
+
+/**
+ * Determines if a column is sortable for a given search. A column is sortable if sortBy is truthy,
+ * and the search is not constrained by a related record, or if it is, the field to sort by is not
+ * complex. This is here to deal with DRYD-2136 (searches with related record constraints are
+ * done using CMIS, which can't see into complex fields). If that bug is ever fixed, then it will
+ * suffice just to check sortBy.
+ *
+ * @param {object} column           A column configuration, expected to have a sortBy property
+ * @param {object} searchDescriptor The search descriptor for the current search
+ * @returns {boolean} true if the column may be sorted for this search
+ */
+export function isSortable(column, searchDescriptor) {
+  const { sortBy } = column;
+
+  return !!(sortBy
+      && (!searchDescriptor.getIn(['searchQuery', 'rel']) || !complexFieldPattern.test(sortBy)));
+}
+
+/**
+ * Determine if a named column can be sorted on for a given search. The column's sortBy is resolved
+ * with the same precedence as getSortParam in actions/search.js: the column's own sortBy first,
+ * then the record type's sort config. The result is then subject to the same rule as isSortable.
  *
  * @param {object} config           The cspace config
  * @param {object} searchDescriptor The search descriptor for the current search
  * @param {string} columnName       The column name
  * @param {string} columnSetName    The column set, e.g. default, narrow, etc
- * @returns true if the column is sortable; false otherwise
+ * @returns {boolean} true if the column is sortable; false otherwise
  */
 export function isColumnSortable(config, searchDescriptor, columnName, columnSetName = 'default') {
   const recordType = searchDescriptor.get('recordType');
 
-  // Same precedence as getSortParam in actions/search.js: the column's own sortBy first, then
-  // the record type's sort config.
   const sortBy = get(config,
     ['recordTypes', recordType, 'columns', columnSetName, columnName, 'sortBy'])
-    || get(config, ['recordTypes', recordType, 'sort', columnName, 'sortBy']);
+      || get(config, ['recordTypes', recordType, 'sort', columnName, 'sortBy']);
 
-  if (!sortBy) {
-    return false;
-  }
-
-  return (!searchDescriptor.getIn(['searchQuery', 'rel']) || sortBy.indexOf('/0/') === -1);
+  return isSortable({ sortBy }, searchDescriptor);
 }
